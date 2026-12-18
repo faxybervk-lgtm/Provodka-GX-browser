@@ -1,0 +1,705 @@
+<!DOCTYPE html>
+<html lang="ru"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Проводка GX Pro — Игровой браузер на Python &amp; Chromium</title>
+  <style>
+    :root {
+      --accent: #fa1e4e;
+      --accent-glow: rgba(250, 30, 78, 0.45);
+      --bg: #0b0910;
+      --panel: #13101c;
+      --surface: #1b1728;
+      --border: #2c2540;
+      --text: #f3f1f8;
+      --muted: #928ba6;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: var(--bg);
+      background-image:
+        radial-gradient(circle at 50% -10%, var(--accent-glow), transparent 55%),
+        linear-gradient(to bottom, rgba(255,255,255,0.02) 1px, transparent 1px),
+        linear-gradient(to right, rgba(255,255,255,0.02) 1px, transparent 1px);
+      background-size: 100% 100%, 40px 40px, 40px 40px;
+      color: var(--text);
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      line-height: 1.6;
+      overflow-x: hidden;
+    }
+
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(11, 9, 16, 0.88);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .nav-container {
+      max-width: 1160px;
+      margin: 0 auto;
+      padding: 14px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      font-size: 20px;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      text-decoration: none;
+      color: var(--text);
+    }
+
+    .logo span {
+      color: var(--accent);
+      text-shadow: 0 0 12px var(--accent-glow);
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+    }
+
+    .nav-links a {
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 14px;
+      font-weight: 600;
+      transition: 0.2s;
+    }
+
+    .nav-links a:hover {
+      color: var(--text);
+    }
+
+    .theme-dots {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .dot {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      border: 2px solid #fff;
+      cursor: pointer;
+      transition: transform 0.2s;
+    }
+
+    .dot:hover {
+      transform: scale(1.2);
+    }
+
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      background: var(--accent);
+      color: #fff;
+      font-weight: 700;
+      font-size: 15px;
+      padding: 14px 28px;
+      border: none;
+      border-radius: 6px;
+      text-decoration: none;
+      cursor: pointer;
+      box-shadow: 0 0 24px var(--accent-glow);
+      transition: 0.25s;
+      clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px);
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      filter: brightness(1.12);
+      box-shadow: 0 6px 32px var(--accent-glow);
+    }
+
+    .btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      background: var(--surface);
+      color: var(--text);
+      font-weight: 600;
+      font-size: 14px;
+      padding: 13px 22px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      text-decoration: none;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .btn-secondary:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .hero {
+      max-width: 1160px;
+      margin: 0 auto;
+      padding: 72px 24px 56px;
+      text-align: center;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 6px 14px;
+      background: var(--surface);
+      border: 1px solid var(--accent);
+      color: var(--accent);
+      font-family: Consolas, monospace;
+      font-size: 12px;
+      font-weight: bold;
+      border-radius: 4px;
+      margin-bottom: 20px;
+      letter-spacing: 1px;
+    }
+
+    .hero h1 {
+      font-size: clamp(34px, 5vw, 58px);
+      font-weight: 900;
+      line-height: 1.12;
+      letter-spacing: 1px;
+      margin-bottom: 18px;
+      text-transform: uppercase;
+    }
+
+    .hero h1 span {
+      color: var(--accent);
+      text-shadow: 0 0 24px var(--accent-glow);
+    }
+
+    .hero p {
+      max-width: 680px;
+      margin: 0 auto 32px;
+      color: var(--muted);
+      font-size: 17px;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 14px;
+      margin-bottom: 16px;
+    }
+
+    .meta-info {
+      font-family: Consolas, monospace;
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 48px;
+    }
+
+    .mockup-window {
+      max-width: 980px;
+      margin: 0 auto;
+      background: var(--panel);
+      border: 1px solid var(--accent);
+      border-radius: 10px;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.7), 0 0 40px var(--accent-glow);
+      overflow: hidden;
+      text-align: left;
+    }
+
+    .mockup-top {
+      background: #0e0c14;
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .mockup-tab {
+      background: var(--surface);
+      border-top: 2px solid var(--accent);
+      padding: 5px 14px;
+      font-size: 12px;
+      font-weight: bold;
+      border-radius: 4px 4px 0 0;
+    }
+
+    .mockup-url {
+      flex: 1;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      padding: 5px 12px;
+      border-radius: 4px;
+      font-family: Consolas, monospace;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .mockup-pill {
+      background: var(--surface);
+      border: 1px solid var(--accent);
+      color: var(--accent);
+      padding: 4px 10px;
+      border-radius: 4px;
+      font-size: 11px;
+      font-weight: bold;
+    }
+
+    .mockup-body {
+      padding: 44px 24px;
+      text-align: center;
+      background: radial-gradient(circle at top, var(--accent-glow), transparent 65%);
+    }
+
+    .mockup-body h2 {
+      font-size: 28px;
+      letter-spacing: 2px;
+      margin-bottom: 16px;
+    }
+
+    .mockup-tiles {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      max-width: 620px;
+      margin: 24px auto 0;
+    }
+
+    .m-tile {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 14px 8px;
+      border-radius: 6px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    section {
+      max-width: 1160px;
+      margin: 0 auto;
+      padding: 64px 24px;
+    }
+
+    .section-title {
+      text-align: center;
+      font-size: 30px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin-bottom: 10px;
+    }
+
+    .section-title span {
+      color: var(--accent);
+    }
+
+    .section-sub {
+      text-align: center;
+      color: var(--muted);
+      margin-bottom: 42px;
+      font-size: 15px;
+    }
+
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 20px;
+    }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 26px;
+      transition: 0.25s;
+    }
+
+    .card:hover {
+      border-color: var(--accent);
+      transform: translateY(-4px);
+      box-shadow: 0 10px 28px rgba(0,0,0,0.45);
+    }
+
+    .card-icon {
+      font-size: 28px;
+      margin-bottom: 12px;
+      display: inline-block;
+    }
+
+    .card h3 {
+      font-size: 18px;
+      margin-bottom: 8px;
+      color: var(--text);
+    }
+
+    .card p {
+      font-size: 14px;
+      color: var(--muted);
+    }
+
+    .download-box {
+      background: var(--panel);
+      border: 1px solid var(--accent);
+      border-radius: 10px;
+      padding: 40px 28px;
+      display: grid;
+      grid-template-columns: 1.25fr 1fr;
+      gap: 32px;
+      align-items: start;
+      box-shadow: 0 0 40px rgba(0,0,0,0.5);
+    }
+
+    .code-box {
+      background: #08060c;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 12px 14px;
+      font-family: Consolas, monospace;
+      font-size: 13px;
+      color: #00f5d4;
+      margin: 14px 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      overflow-x: auto;
+    }
+
+    .copy-mini {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 4px 10px;
+      border-radius: 4px;
+      font-size: 11px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .copy-mini:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .sys-req {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 20px;
+      font-family: Consolas, monospace;
+      font-size: 13px;
+    }
+
+    .sys-req h4 {
+      color: var(--accent);
+      margin-bottom: 12px;
+      font-size: 14px;
+    }
+
+    .sys-req ul {
+      list-style: none;
+    }
+
+    .sys-req li {
+      padding: 6px 0;
+      border-bottom: 1px solid #1c1829;
+      color: var(--muted);
+    }
+
+    .sys-req li strong {
+      color: var(--text);
+    }
+
+    .owner-panel {
+      margin-top: 24px;
+      background: #100d17;
+      border: 1px dashed var(--accent);
+      border-radius: 8px;
+      padding: 16px;
+    }
+
+    .owner-panel summary {
+      cursor: pointer;
+      font-weight: bold;
+      color: var(--accent);
+      font-size: 14px;
+    }
+
+    .owner-controls {
+      margin-top: 12px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .owner-controls input {
+      flex: 1;
+      min-width: 220px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 9px 12px;
+      border-radius: 5px;
+      font-family: Consolas, monospace;
+      font-size: 13px;
+    }
+
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 28px 24px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    @media (max-width: 820px) {
+      .download-box {
+        grid-template-columns: 1fr;
+      }
+      .nav-links {
+        display: none;
+      }
+      .mockup-tiles {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="nav-container">
+      <a href="#" class="logo">⚡ ПРОВОДКА <span>GX PRO</span></a>
+      <nav class="nav-links">
+        <a href="#features">Возможности</a>
+        <a href="#download">Скачать .py</a>
+        <a href="#install">Как запустить</a>
+      </nav>
+      <div class="theme-dots" title="Переключить неоновую подсветку сайта">
+        <div class="dot" style="background:#fa1e4e" onclick="setAccent('#fa1e4e', 'rgba(250,30,78,0.45)')"></div>
+        <div class="dot" style="background:#9d4edd" onclick="setAccent('#9d4edd', 'rgba(157,78,221,0.45)')"></div>
+        <div class="dot" style="background:#00f5d4" onclick="setAccent('#00f5d4', 'rgba(0,245,212,0.4)')"></div>
+        <div class="dot" style="background:#70e000" onclick="setAccent('#70e000', 'rgba(112,224,0,0.4)')"></div>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <div class="hero">
+      <div class="badge">// ВЕРСИЯ 2.1.0 GX PRO • PYTHON + CHROMIUM</div>
+      <h1>БРАУЗЕР, СОЗДАННЫЙ<br>ДЛЯ <span>МАКСИМАЛЬНОЙ СКОРОСТИ</span></h1>
+      <p>
+        «Проводка GX Pro» — лёгкий игровой веб-браузер на Python и движке Chromium с ограничителями RAM/CPU,
+        авто-сном фоновых вкладок, встроенным блокировщиком рекламы и обновлением в 1 клик.
+      </p>
+      <div class="hero-actions">
+        <a id="heroDownloadBtn" href="https://github.com/faxybervk-lgtm/Provodka-GX-browser" download="provodka_gx.py" class="btn-primary">
+          ⬇ Скачать provodka_gx.py (v2.1.0)
+        </a>
+        <a href="#install" class="btn-secondary">Инструкция по запуску</a>
+      </div>
+      <div class="meta-info" id="metaInfo">Источник загрузки: https://github.com/faxybervk-lgtm/Provodka-GX-browser</div>
+
+      <div class="mockup-window">
+        <div class="mockup-top">
+          <div class="mockup-tab">⚡ Экспресс-панель</div>
+          <div class="mockup-url">https://ya.ru — Защищено Проводка Shield</div>
+          <div class="mockup-pill">🛡️ Блок: 42</div>
+          <div class="mockup-pill">🚀 ОЗУ Оптимизировано</div>
+        </div>
+        <div class="mockup-body">
+          <h2>ПРОВОДКА <span style="color:var(--accent)">GX PRO</span></h2>
+          <p style="color:var(--muted); font-size:13px;">Неоновый интерфейс • 6 цветовых тем • Движок Chromium</p>
+          <div class="mockup-tiles">
+            <div class="m-tile">Яндекс</div>
+            <div class="m-tile">ВКонтакте</div>
+            <div class="m-tile">Rutube</div>
+            <div class="m-tile">GitHub</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <section id="features">
+      <h2 class="section-title">ПОЧЕМУ ВЫБИРАЮТ <span>ПРОВОДКУ GX</span></h2>
+      <p class="section-sub">Всё лучшее из игровых браузеров в одном лёгком файле provodka_gx.py</p>
+
+      <div class="features-grid">
+        <div class="card">
+          <div class="card-icon">🎛️</div>
+          <h3>GX Control (Лимиты RAM и CPU)</h3>
+          <p>Задавайте точные лимиты потребления оперативной памяти и процессора, чтобы браузер не мешал в играх.</p>
+        </div>
+        <div class="card">
+          <div class="card-icon">💤</div>
+          <h3>Умный сон вкладок</h3>
+          <p>Неактивные фоновые вкладки автоматически выгружаются из памяти и мгновенно возвращаются при клике.</p>
+        </div>
+        <div class="card">
+          <div class="card-icon">🛡️</div>
+          <h3>Встроенный блокировщик рекламы</h3>
+          <p>Сетевой фильтр блокирует рекламные трекеры и баннеры ещё до загрузки страницы, ускоряя открытие сайтов.</p>
+        </div>
+        <div class="card">
+          <div class="card-icon">🎨</div>
+          <h3>6 неоновых тем и тёмный веб</h3>
+          <p>Переключайте стиль интерфейса между GX Crimson, Cyber Violet, Electric Cyan и включайте тёмную тему для любых сайтов.</p>
+        </div>
+        <div class="card">
+          <div class="card-icon">🔄</div>
+          <h3>Обновление в один клик</h3>
+          <p>Достаточно нажать кнопку обновления в шапке и указать ссылку на новый <code>provodka_gx.py</code> — браузер обновится сам.</p>
+        </div>
+        <div class="card">
+          <div class="card-icon">📦</div>
+          <h3>Сверхлёгкий вес (~24 КБ)</h3>
+          <p>Никаких громоздких установщиков на сотни мегабайт — сам скрипт весит всего 24 КБ и прозрачно запускается через Python.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="download">
+      <div class="download-box">
+        <div>
+          <div class="badge">ОФИЦИАЛЬНЫЙ РЕЛИЗ .PY</div>
+          <h2 style="font-size:28px; margin-bottom:12px;">СКАЧАТЬ ПРОВОДКА GX PRO</h2>
+          <p style="color:var(--muted); margin-bottom:18px; font-size:15px;">
+            Скачайте файл <strong>provodka_gx.py</strong> и запустите его через Python двойным кликом или из терминала.
+          </p>
+
+          <div style="display:flex; flex-wrap:wrap; gap:12px; margin-bottom:16px;">
+            <a id="boxDownloadBtn" href="https://github.com/faxybervk-lgtm/Provodka-GX-browser" download="provodka_gx.py" class="btn-primary">
+              ⬇ Скачать provodka_gx.py
+            </a>
+            <button class="btn-secondary" onclick="downloadAutoInstallerBat()">
+              ⚡ Скачать авто-запуск Start_Provodka.bat
+            </button>
+          </div>
+
+          <p style="font-size:13px; color:var(--muted);">Команда быстрой установки движка Chromium для Python:</p>
+          <div class="code-box">
+            <span id="pipCmd">pip install PyQt6 PyQt6-WebEngine</span>
+            <button class="copy-mini" onclick="copyText('pipCmd')">Копировать</button>
+          </div>
+
+          <details class="owner-panel" open="">
+            <summary>🛠️ Настройка прямой ссылки для владельца сайта</summary>
+            <p style="font-size:12px; color:var(--muted); margin-top:8px;">
+              Если вы положили <code>index.html</code> и <code>provodka_gx.py</code> в одну папку (на GitHub Pages или Netlify), ссылка уже работает! Если файл лежит отдельно (например, на GitHub Raw), вставьте ссылку ниже:
+            </p>
+            <div class="owner-controls">
+              <input id="customUrlInput" type="text" placeholder="https://raw.githubusercontent.com/.../provodka_gx.py">
+              <button class="btn-secondary" onclick="applyCustomLink()">Применить</button>
+              <button class="btn-secondary" onclick="exportUpdatedHtml()">💾 Сохранить index.html</button>
+            </div>
+          </details>
+        </div>
+
+        <div class="sys-req">
+          <h4>// ТРЕБОВАНИЯ ДЛЯ ЗАПУСКА</h4>
+          <ul>
+            <li><strong>Файл браузера:</strong> provodka_gx.py</li>
+            <li><strong>Python:</strong> версия 3.9 или новее</li>
+            <li><strong>Библиотеки:</strong> PyQt6, PyQt6-WebEngine</li>
+            <li><strong>ОС:</strong> Windows 10/11, Linux, macOS</li>
+            <li><strong>Оперативная память:</strong> от 2 ГБ ОЗУ</li>
+            <li><strong>Версия сборки:</strong> 2.1.0 GX PRO</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section id="install">
+      <h2 class="section-title">КАК ЗАПУСТИТЬ <span>PROVODKA_GX.PY</span></h2>
+      <p class="section-sub">Всего 3 простых шага для любого пользователя</p>
+      <div class="features-grid">
+        <div class="card">
+          <h3>Шаг 1. Установите Python</h3>
+          <p>Скачайте Python с официального сайта <strong>python.org</strong> и при установке обязательно отметьте галочку <strong>Add python.exe to PATH</strong>.</p>
+        </div>
+        <div class="card">
+          <h3>Шаг 2. Установите движок</h3>
+          <p>Откройте командную строку (cmd) и выполните <code>pip install PyQt6 PyQt6-WebEngine</code> (или просто запустите <code>Start_Provodka.bat</code>).</p>
+        </div>
+        <div class="card">
+          <h3>Шаг 3. Запустите браузер</h3>
+          <p>Откройте скачанный файл <strong>provodka_gx.py</strong> двойным кликом или командой <code>py provodka_gx.py</code> — браузер сразу откроется!</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    © 2026 Проводка GX Pro • Официальная страница загрузки provodka_gx.py
+  </footer>
+
+  <script>
+    function setAccent(color, glow) {
+      document.documentElement.style.setProperty('--accent', color);
+      document.documentElement.style.setProperty('--accent-glow', glow);
+    }
+
+    function copyText(id) {
+      const txt = document.getElementById(id).textContent;
+      navigator.clipboard.writeText(txt).then(() => {
+        alert('Команда скопирована: ' + txt);
+      });
+    }
+
+    function downloadAutoInstallerBat() {
+      const batContent = [
+        '@echo off',
+        'title Provodka GX Pro Launcher',
+        'echo Проверка и установка движка Chromium для Проводка GX...',
+        'py -m pip install PyQt6 PyQt6-WebEngine',
+        'echo Запуск Проводка GX Pro...',
+        'start "" pythonw provodka_gx.py',
+        'exit'
+      ].join('\r\n');
+      const blob = new Blob([batContent], { type: 'application/bat' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'Start_Provodka.bat';
+      a.click();
+    }
+
+    function applyCustomLink() {
+      const val = document.getElementById('customUrlInput').value.trim();
+      if (!val) {
+        alert('Введите прямую ссылку на provodka_gx.py');
+        return;
+      }
+      document.getElementById('heroDownloadBtn').href = val;
+      document.getElementById('boxDownloadBtn').href = val;
+      document.getElementById('metaInfo').textContent = 'Источник загрузки: ' + val;
+      alert('Ссылка обновлена! Нажмите «Сохранить index.html», чтобы скачать готовый файл сайта.');
+    }
+
+    function exportUpdatedHtml() {
+      const docHtml = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+      const blob = new Blob([docHtml], { type: 'text/html;charset=utf-8' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'index.html';
+      a.click();
+    }
+  </script>
+
+
+</body></html>
